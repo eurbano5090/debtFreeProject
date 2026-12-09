@@ -4,6 +4,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
+
 def pesos(n):
     """Formato chileno: 1250000 -> $1.250.000"""
     return f"${n:,.0f}".replace(",", ".")
@@ -89,6 +90,11 @@ class Deuda(models.Model):
         help_text="Lo que se acordó pagar cada mes. Si se deja vacío, se asume igual al pago mínimo.",
     )
     cuotas_restantes = models.PositiveSmallIntegerField("Cuotas restantes", null=True, blank=True)
+
+    cuota_fija = models.BooleanField(
+        "Cuota fija", default=False,
+        help_text="Marca los créditos de cuota fija (consumo, hipotecario): se pagan siempre igual y no reciben dinero extra.",
+    )
     dia_vencimiento = models.PositiveSmallIntegerField(
         "Día de vencimiento", null=True, blank=True,
         validators=[MinValueValidator(1), MaxValueValidator(31)],
@@ -125,3 +131,4 @@ class Deuda(models.Model):
 
     def __str__(self):
         return f"{self.nombre}: {self.saldo_fmt}"
+

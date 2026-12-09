@@ -1,6 +1,6 @@
 """Modelo matemático: evolución de deudas y estrategias de pago."""
 import numpy as np
-
+from math import ceil, log
 
 def simular(S0, r, minimo, presupuesto, estrategia, max_meses=360):
     """Simula mes a mes y devuelve meses, interés total, historia de saldos y matriz de pagos."""
@@ -89,3 +89,18 @@ def solo_minimo(S0, r, minimo, max_meses=360):
         "historia": np.array(historia),
         "pagos": np.array(pagos).T,
     }
+
+
+def meses_para_saldar(S0, r, pago):
+    """n = ln(P / (P - r*S0)) / ln(1 + r). Válida si P > r*S0.
+
+    Devuelve None si el pago no alcanza a cubrir el interés (la deuda no baja).
+    Con r = 0 (cuotas sin interés) queda n = S0 / P.
+    """
+    if pago <= 0:
+        return None
+    if r == 0:
+        return S0 / pago
+    if pago <= r * S0:
+        return None
+    return log(pago / (pago - r * S0)) / log(1 + r)

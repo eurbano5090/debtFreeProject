@@ -15,7 +15,7 @@
         {% if origen == "ejemplo" %}
         <p class="df-nota">Caso ficticio con cuatro deudas. Registra las tuyas en la administración para ver tu proyección.</p>
         {% else %}
-        <p class="df-nota">Ingresos {{ ingresos }} · Gastos {{ gastos }}</p>
+        <p class="df-nota">Ingresos {{ ingresos }} · Gastos {{ gastos }}{% if cuota_fijas %} · Cuota fija {{ cuota_fijas_fmt }}{% endif %}</p>
         {% endif %}
       </div>
 
@@ -53,15 +53,14 @@
     <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
       <span class="df-kpi-label">Deuda total</span><span class="df-kpi-valor">{{ deuda_total }}</span></div></div></div>
     <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
-      <span class="df-kpi-label">Dinero para deudas al mes</span><span class="df-kpi-valor">{{ presupuesto_fmt }}</span></div></div></div>
+      <span class="df-kpi-label">Dinero para deudas mes</span><span class="df-kpi-valor">{{ presupuesto_fmt }}</span></div></div></div>
     <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
-      <span class="df-kpi-label">Pagos mínimos</span><span class="df-kpi-valor">{{ minimo_fmt }}</span></div></div></div>
-        <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
+      <span class="df-kpi-label">Libres para dinero extra</span><span class="df-kpi-valor">{{ libres_fmt }}</span></div></div></div>        <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
       <span class="df-kpi-label">Cuotas pactadas</span><span class="df-kpi-valor">{{ cuotas_fmt }}</span></div></div></div>
   </div>
 
   {% if no_alcanza %}
-  <div class="alert alert-danger mt-4"><strong>Atención:</strong> el dinero disponible no alcanza para cubrir los pagos mínimos. Se calculó con el mínimo ({{ minimo_fmt }}).</div>
+  <div class="alert alert-danger mt-4"><strong>Atención:</strong> el dinero disponible no alcanza para cubrir las cuotas pactadas ({{ cuotas_fmt }}). Lo que no se paga queda en el saldo y genera interés el mes siguiente.</div>
   {% endif %}
 
   <!-- Presupuesto y deudas -->
@@ -73,7 +72,7 @@
         <form method="get">
           <label class="form-label" for="presupuesto">Dinero mensual para deudas ($)</label>
           <input class="form-control mb-2" id="presupuesto" type="number" name="presupuesto" value="{{ presupuesto }}" min="0" step="1">
-          <div class="form-text mb-3">Mínimo {{ minimo_fmt }} (suma de los pagos mínimos)</div>
+          <div class="form-text mb-3">Mínimo {{ cuotas_fmt }} (suma de las cuotas pactadas)</div>
           <button class="btn btn-primary w-100" type="submit">Calcular</button>
         </form>
       </div></div>
@@ -83,11 +82,32 @@
         <h2 class="df-titulo">Tus deudas</h2>
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
-            <thead><tr><th>Deuda</th><th class="text-end">Saldo</th><th class="text-end">Tasa mensual</th><th class="text-end">Pago mínimo</th><th class="text-end">Cuota pactada</th></tr></thead>
+            <thead><tr><th>Deuda</th>
+              <th class="text-end">Saldo</th>
+              <th class="text-end">Tasa mensual</th>
+              <th class="text-end">Pago mínimo</th>
+              <th class="text-end">Cuota pactada</th>
+              <th class="text-end">Meses para pagar</th>
+            </tr></thead>
             <tbody>
             {% for d in deudas %}
-              <tr><td class="fw-semibold">{{ d.nombre }}</td><td class="text-end">{{ d.saldo }}</td><td class="text-end">{{ d.tasa }} %</td><td class="text-end">{{ d.minimo }}</td><td class="text-end">{{ d.cuota }}</td></tr>
+              <tr>
+                <td class="fw-semibold">{{ d.nombre }}</td>
+                <td class="text-end">{{ d.saldo }}</td>
+                <td class="text-end">{{ d.tasa }} %</td>
+                <td class="text-end">{{ d.minimo }}</td>
+                <td class="text-end">{{ d.cuota }}</td>
+                <td class="text-end">{{ d.meses }}</td>
+              </tr>
             {% endfor %}
+            <tfoot>
+            <tr class="fw-bold"><td>Total</td>
+            <td class="text-end">{{ deuda_total }}</td>
+            <td></td><td class="text-end">{{ minimos_fmt }}</td>
+            <td class="text-end">{{ cuotas_fmt }}</td>
+              <td></td>
+            </tr>
+            </tfoot>
             </tbody>
           </table>
         </div>
@@ -96,6 +116,9 @@
   </div>
 
   <!-- Estrategias -->
+  {% if cuota_fijas %}
+  <p class="df-nota">Las deudas de cuota fija ({{ cuota_fijas_fmt }} al mes) se pagan siempre igual y no reciben dinero extra. Las estrategias se aplican a las demás deudas.</p>
+  {% endif %}
   <h2 class="df-seccion">¿Qué estrategia conviene?</h2>
   <div class="row g-4">
     <div class="col-md-6">
