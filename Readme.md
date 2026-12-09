@@ -13,7 +13,7 @@ Compara las estrategias **bola de nieve** y **avalancha** usando sucesiones, sum
 - Vector de saldos `S` y vector de tasas `r`: interés del mes = producto punto `r · S`
 - Matriz de pagos `C`: total del mes `T(m) = Σ C(i, m)`; dinero disponible `E(m) = ingresos − gastos − T(m)`
 
-## Funcionalidades (según el informe)
+## Funcionalidades
 
 | # | Funcionalidad | Dónde |
 |---|---|---|
