@@ -100,12 +100,10 @@ Dentro del panel, en la sección **DEUDAS**, están las tres tablas del proyecto
 | **Deudas** | Nombre, saldo, tasa mensual (%), pago mínimo, cuota pactada, cuotas restantes y día de vencimiento |
 
 Notas importantes:
-- La base de datos (`db.sqlite3`) es **local**: lo que cargas tú no aparece en el computador de otro integrante. Cada uno carga sus propios datos de prueba.
 - La **tasa mensual** va en porcentaje: un 3 % mensual se escribe `3`, no `0,03`.
 - Si la **cuota pactada** se deja vacía, el sistema usa el pago mínimo.
 - El pago mínimo no puede ser mayor que el saldo, y la cuota pactada no puede ser menor que el pago mínimo.
-- Si aparece el error `no such column` o `no such table`, falta ejecutar `python manage.py makemigrations` y `python manage.py migrate`.
-- No subir `db.sqlite3` al repositorio (agregarlo al `.gitignore`), para no pisar los datos de los demás.
+
 
 ## Datos de prueba sugeridos
 
@@ -125,9 +123,8 @@ Con ese caso, la proyección debería mostrar avalancha 26 meses ($2.185.189 de 
 
 `/` proyección · `/deudas/` inventario de deudas · `/lista/` ingresos y gastos · `/admin/` administración
 
-## Pendiente
+## A futuro
 
-- Decidir si el vencimiento queda como día del mes o pasa a fecha completa.
+
 - Proyección mes a mes del dinero disponible (opcional).
 - Mostrar la carga financiera también en la página de proyección.
-- Fuente Artegra Sans: la versión demo pierde `$`, `%` y `4`; usarla solo en la marca o adquirir la licencia.
