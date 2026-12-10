@@ -1,6 +1,7 @@
 from django.urls import path
 
-from . import registro, views, views_deudas
+
+from . import registro, views, views_deudas, views_gastos, views_ingresos
 
 urlpatterns = [
     # --- Proyección  ---
@@ -16,12 +17,12 @@ urlpatterns = [
     path("deudas/<int:pk>/eliminar/", registro.DeudaEliminar.as_view(), name="deuda_eliminar"),
 
     # --- Ingresos (Millaray) ---
-    path("ingresos/nuevo/", views.pendiente, name="ingreso_nuevo"),
-    path("ingresos/<int:pk>/editar/", views.pendiente, name="ingreso_editar"),
+    path("ingresos/nuevo/", views_ingresos.IngresoCrear.as_view(), name="ingreso_nuevo"),
+    path("ingresos/<int:pk>/editar/", views_ingresos.IngresoEditar.as_view(), name="ingreso_editar"),
     path("ingresos/<int:pk>/eliminar/", registro.IngresoEliminar.as_view(), name="ingreso_eliminar"),
 
     # --- Gastos (Vicente) ---
-    path("gastos/nuevo/", views.pendiente, name="gasto_nuevo"),
-    path("gastos/<int:pk>/editar/", views.pendiente, name="gasto_editar"),
+    path("gastos/nuevo/", views_gastos.GastoCrear.as_view(), name="gasto_nuevo"),
+    path("gastos/<int:pk>/editar/", views_gastos.GastoEditar.as_view(), name="gasto_editar"),
     path("gastos/<int:pk>/eliminar/", registro.GastoEliminar.as_view(), name="gasto_eliminar"),
 ]
