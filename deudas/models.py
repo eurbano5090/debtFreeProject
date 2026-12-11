@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.conf import settings
 
 
 
@@ -16,6 +17,7 @@ class Ingreso(models.Model):
     VARIABLE = "VARIABLE"
     TIPOS = [(FIJO, "Fijo"), (VARIABLE, "Variable")]
 
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     descripcion = models.CharField("Descripción", max_length=80)
     monto = models.PositiveIntegerField("Monto mensual ($)")
     tipo = models.CharField(
@@ -49,7 +51,7 @@ class Gasto(models.Model):
         ("SALUD", "Salud"),
         ("OTROS", "Otros"),
     ]
-
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     descripcion = models.CharField("Descripción", max_length=80)
     monto = models.PositiveIntegerField("Monto mensual ($)")
     categoria = models.CharField("Categoría", max_length=14, choices=CATEGORIAS, default="OTROS")
@@ -74,6 +76,7 @@ class Deuda(models.Model):
 
     Con tasa 0 representa las cuotas sin interés: S(n) = S(0) - P*n.
     """
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     nombre = models.CharField(max_length=60)
     saldo = models.PositiveIntegerField("Monto adeudado ($)")
     tasa_mensual_pct = models.DecimalField(

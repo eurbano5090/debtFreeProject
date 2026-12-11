@@ -1,14 +1,19 @@
 from django.urls import path
 
-
-from . import registro, views, views_deudas, views_gastos, views_ingresos
+from . import registro, views, views_deudas, views_gastos, views_ingresos,views_cuentas
 
 urlpatterns = [
     # --- Proyección  ---
-    path("", views.inicio, name="inicio"),
+
+    path("", views_cuentas.portada, name="portada"),
+    path("proyeccion/", views.inicio, name="inicio"),
 
     # --- Lista de ingresos y gastos ---
     path("lista/", registro.Presupuesto.as_view(), name="lista"),
+
+    path("login/", views_cuentas.iniciar_sesion, name="login"),
+    path("registro/", views_cuentas.registrarse, name="registrarse"),
+    path("salir/", views_cuentas.cerrar_sesion, name="logout"),
 
     # --- Deudas ---
     path("deudas/", registro.DeudaLista.as_view(), name="deuda_lista"),

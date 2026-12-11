@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.db.models import Sum
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView
-
+from django.contrib.auth.mixins import LoginRequiredMixin
 import deudas
 from graficos import grafico_distribucion, grafico_ingresos_gastos
 from .models import Deuda, Gasto, Ingreso, pesos
@@ -29,12 +29,17 @@ def _png(fig):
 
 
 # ---------- Formularios genéricos ----------
-class _Formulario:
+class _Formulario(LoginRequiredMixin):
     template_name = "deudas/formulario.html"
     titulo = ""
     mensaje = ""
 
+    def get_queryset(self):
+        # Al editar, solo se pueden abrir registros propios (los ajenos dan 404)
+        return self.model.objects.filter(usuario=self.request.user)
+
     def form_valid(self, form):
+        form.instance.usuario = self.request.user  # el dueño es quien inició
         respuesta = super().form_valid(form)
         messages.success(self.request, self.mensaje)
         return respuesta
@@ -46,9 +51,12 @@ class _Formulario:
         return ctx
 
 
-class _Eliminar(DeleteView):
+class _Eliminar(LoginRequiredMixin,DeleteView):
     template_name = "deudas/confirmar_eliminar.html"
     mensaje = ""
+
+    def get_queryset(self):
+        return self.model.objects.filter(usuario=self.request.user)
 
     def form_valid(self, form):
         respuesta = super().form_valid(form)
@@ -62,10 +70,13 @@ class _Eliminar(DeleteView):
 
 
 # ---------- Deudas ----------
-class DeudaLista(ListView):
+class DeudaLista(LoginRequiredMixin,ListView):
     model = Deuda
     template_name = "deudas/deuda_lista.html"
     context_object_name = "deudas"
+
+    def get_queryset(self):
+        return Deuda.objects.filter(usuario=self.request.user)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -85,23 +96,27 @@ class DeudaEliminar(_Eliminar):
 
 class IngresoEliminar(_Eliminar):
     model = Ingreso
-    success_url = reverse_lazy("presupuesto")
+    success_url = reverse_lazy("lista")
     mensaje = "Ingreso eliminado."
 
 
 class GastoEliminar(_Eliminar):
     model = Gasto
-    success_url = reverse_lazy("presupuesto")
+    success_url = reverse_lazy("lista")
     mensaje = "Gasto eliminado."
 
 
 # ---------- Resumen de ingresos y gastos ----------
-class Presupuesto(TemplateView):
+class Presupuesto(LoginRequiredMixin,TemplateView):
     template_name = "deudas/lista.html"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ingresos, gastos = Ingreso.objects.all(), Gasto.objects.all()
+        usuario = self.request.user
+        mis_deudas = Deuda.objects.filter(usuario=usuario)
+        ingresos = Ingreso.objects.filter(usuario=usuario)
+        gastos = Gasto.objects.filter(usuario=usuario)
+
 
         total_ing = _suma(ingresos)
         total_gas = _suma(gastos)

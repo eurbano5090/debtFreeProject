@@ -1,0 +1,26 @@
+{% extends 'deudas/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block content %}
+<section class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="fw-bold mb-4">Crear cuenta</h2>
+
+          <form method="POST" action="{% url 'registrarse' %}">
+            {% csrf_token %}
+            {% bootstrap_form form %}
+            <button class="btn btn-primary w-100" type="submit">Crear cuenta</button>
+          </form>
+
+          <p class="mt-4 mb-0 text-center">
+            ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -3,6 +3,7 @@ import io
 
 import matplotlib
 from django.http import HttpResponse
+from django.contrib.auth.decorators import login_required
 
 matplotlib.use("Agg")  # sin ventana: el gráfico se entrega como imagen
 import matplotlib.pyplot as plt
@@ -31,9 +32,9 @@ def _pesos(n):
     return f"${n:,.0f}".replace(",", ".")
 
 
-def _cargar_datos():
+def _cargar_datos(usuario):
     """Lee deudas, ingresos y gastos. Usa las mismas cifras que la página de ingresos y gastos."""
-    deudas = list(Deuda.objects.order_by("id"))
+    deudas = list(Deuda.objects.filter(usuario=usuario).order_by("id"))
     if not deudas:
         return {
             "origen": "ejemplo",
@@ -74,8 +75,9 @@ def _texto_meses(n):
         return "No termina"
     return f"{n:.1f}".replace(".", ",") + f" ({ceil(n)} pagos)"
 
+@login_required
 def inicio(request):
-    d = _cargar_datos()
+    d = _cargar_datos(request.user)
     cuotas_total = sum(d["cuotas"])  # igual que "total_cuotas" de la lista
     libres = max(d["disponible"] - cuotas_total, 0)  # igual que "libre_cuotas" de la lista
 
