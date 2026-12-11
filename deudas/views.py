@@ -77,6 +77,9 @@ def _texto_meses(n):
 
 @login_required
 def inicio(request):
+    if not Deuda.objects.filter(usuario=request.user).exists():
+        return render(request, "deudas/sin_deudas.html")
+
     d = _cargar_datos(request.user)
     cuotas_total = sum(d["cuotas"])  # igual que "total_cuotas" de la lista
     libres = max(d["disponible"] - cuotas_total, 0)  # igual que "libre_cuotas" de la lista
