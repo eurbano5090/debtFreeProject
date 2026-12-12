@@ -10,7 +10,7 @@ class DeudaForm(forms.ModelForm):
         fields = [
             "nombre", "saldo", "tasa_mensual_pct",
             "pago_minimo", "cuota_pactada",
-            "cuotas_restantes", "dia_vencimiento",
+            "cuotas_restantes", "dia_vencimiento","cuota_fija",
         ]
         widgets = {
             "tasa_mensual_pct": forms.NumberInput(attrs={"step": "0.01", "min": "0", "max": "20"}),
@@ -19,9 +19,17 @@ class DeudaForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Estilo Bootstrap para todos los campos
+        # Estilo Bootstrap: las casillas usan otra clase que los campos de texto
         for campo in self.fields.values():
-            campo.widget.attrs["class"] = "form-control"
+            if isinstance(campo.widget, forms.CheckboxInput):
+                campo.widget.attrs["class"] = "form-check-input"
+            else:
+                campo.widget.attrs["class"] = "form-control"
+        self.fields["cuota_fija"].label = "Cuota fija (crédito de consumo, hipotecario, automotriz)"
+        self.fields["cuota_fija"].help_text = (
+            "Márcalo si pagas la misma cuota todos los meses hasta terminar. "
+            "Estas deudas no reciben dinero extra en la estrategia."
+        )
 
     def clean(self):
         datos = super().clean()

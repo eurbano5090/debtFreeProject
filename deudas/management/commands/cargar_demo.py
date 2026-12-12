@@ -17,11 +17,11 @@ GASTOS = [  # (descripción, monto, categoría, tipo)
     ("Salud", 20000, "SALUD", Gasto.VARIABLE),
 ]
 
-DEUDAS = [  # (nombre, saldo, tasa %, mínimo, cuota pactada, cuotas restantes, cuota fija)
-    ("Casa comercial A", 60000, "2.00", 8000, 25000, 3, False),
-    ("Casa comercial B", 580000, "3.40", 32000, 139000, 12, False),
-    ("Credito de consumo", 2400000, "1.90", 119998, 120000, 26, True),
-    ("Linea de credito", 400000, "2.80", 20000, None, None, False),
+DEUDAS = [  # (nombre, saldo, tasa %, mínimo, cuota pactada, cuotas restantes, cuota fija, día de vencimiento)
+    ("Casa comercial A", 60000, "2.00", 8000, 25000, 3, False, 5),
+    ("Casa comercial B", 580000, "3.40", 32000, 139000, 12, False, 5),
+    ("Crédito de consumo", 2400000, "1.90", 119998, 120000, 26, True, 15),
+    ("Línea de crédito", 400000, "2.80", 20000, None, None, False, 25),
 ]
 
 class Command(BaseCommand):
@@ -59,11 +59,11 @@ class Command(BaseCommand):
         for desc, monto, cat, tipo in GASTOS:
             Gasto.objects.create(usuario=usuario, descripcion=desc, monto=monto,
                                  categoria=cat, tipo=tipo)
-        for nombre, saldo, tasa, minimo, cuota, restantes, fija in DEUDAS:
+        for nombre, saldo, tasa, minimo, cuota, restantes, fija, dia in DEUDAS:
             Deuda.objects.create(usuario=usuario, nombre=nombre, saldo=saldo,
                                  tasa_mensual_pct=tasa, pago_minimo=minimo,
                                  cuota_pactada=cuota, cuotas_restantes=restantes,
-                                 cuota_fija=fija)
+                                 cuota_fija=fija, dia_vencimiento=dia)
 
         self.stdout.write(self.style.SUCCESS(
             f"Datos de demostración cargados para '{usuario.username}'."))

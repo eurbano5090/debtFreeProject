@@ -4,7 +4,7 @@
 {% block content %}
 
 <!-- Encabezado: texto a la izquierda y los tres gráficos a la derecha -->
-<section class="hero">
+<section class="hero hero-compacto">
   <div class="container">
     <div class="row align-items-center g-4">
 
@@ -53,7 +53,7 @@
     <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
       <span class="df-kpi-label">Deuda total</span><span class="df-kpi-valor">{{ deuda_total }}</span></div></div></div>
     <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
-      <span class="df-kpi-label">Dinero para deudas mes</span><span class="df-kpi-valor">{{ presupuesto_fmt }}</span></div></div></div>
+       <span class="df-kpi-label">Dinero para deudas mes</span><span class="df-kpi-valor">{{ disponible_fmt }}</span></div></div></div>
     <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
       <span class="df-kpi-label">Libres para dinero extra</span><span class="df-kpi-valor">{{ libres_fmt }}</span></div></div></div>        <div class="col-6 col-lg-3"><div class="card df-kpi"><div class="card-body">
       <span class="df-kpi-label">Cuotas pactadas</span><span class="df-kpi-valor">{{ cuotas_fmt }}</span></div></div></div>
@@ -72,7 +72,7 @@
         <form method="get">
           <label class="form-label" for="presupuesto">Dinero mensual para deudas ($)</label>
           <input class="form-control mb-2" id="presupuesto" type="number" name="presupuesto" value="{{ presupuesto }}" min="0" step="1">
-          <div class="form-text mb-3">Mínimo {{ cuotas_fmt }} (suma de las cuotas pactadas)</div>
+          <div class="form-text mb-3">Para cubrir las cuotas pactadas necesitas {{ cuotas_fmt }}</div>
           <button class="btn btn-primary w-100" type="submit">Calcular</button>
         </form>
       </div></div>
@@ -100,6 +100,7 @@
                 <td class="text-end">{{ d.meses }}</td>
               </tr>
             {% endfor %}
+            </tbody>
             <tfoot>
             <tr class="fw-bold"><td>Total</td>
             <td class="text-end">{{ deuda_total }}</td>
@@ -108,7 +109,7 @@
               <td></td>
             </tr>
             </tfoot>
-            </tbody>
+
           </table>
         </div>
       </div></div>
@@ -125,7 +126,7 @@
       <div class="card df-estrategia {% if gana == 'nieve' %}df-gana{% endif %} h-100"><div class="card-body">
         {% if gana == 'nieve' %}<span class="badge df-badge">Menor interés</span>{% endif %}
         <h3>Bola de nieve</h3>
-        <p class="df-desc">Paga primero la deuda de menor saldo.</p>
+        <p class="df-desc">Paga el mínimo en todas las deudas y destina todo el resto a la de menor saldo.</p>
         <div class="df-cifras">
           <div><span class="df-num">{{ nieve.meses|default_if_none:"—" }}</span><span class="df-unidad">meses</span></div>
           <div><span class="df-num">{{ nieve.interes }}</span><span class="df-unidad">en intereses</span></div>
@@ -136,7 +137,7 @@
       <div class="card df-estrategia {% if gana == 'avalancha' %}df-gana{% endif %} h-100"><div class="card-body">
         {% if gana == 'avalancha' %}<span class="badge df-badge">Menor interés</span>{% endif %}
         <h3>Avalancha</h3>
-        <p class="df-desc">Paga primero la deuda de mayor tasa.</p>
+        <p class="df-desc">Paga el mínimo en todas las deudas y destina todo el resto a la de mayor tasa.</p>
         <div class="df-cifras">
           <div><span class="df-num">{{ avalancha.meses|default_if_none:"—" }}</span><span class="df-unidad">meses</span></div>
           <div><span class="df-num">{{ avalancha.interes }}</span><span class="df-unidad">en intereses</span></div>

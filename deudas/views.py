@@ -95,7 +95,7 @@ def inicio(request):
     # Las deudas de cuota fija se pagan aparte; el resto del dinero va a las rotativas
     presupuesto_sim = max(presupuesto - d["cuota_fijas"], 0)
 
-    nieve, avalancha = comparar(d["sim_saldos"], d["sim_tasas"], d["sim_cuotas"], presupuesto_sim)
+    nieve, avalancha = comparar(d["sim_saldos"], d["sim_tasas"], d["sim_minimos"], presupuesto_sim)
     solo = solo_minimo(d["sim_saldos"], d["sim_tasas"], d["sim_minimos"])
     filas = [
         {"nombre": n, "saldo": _pesos(s), "tasa": f"{t * 100:.2f}".replace(".", ","),
@@ -127,6 +127,7 @@ def inicio(request):
         "origen": d["origen"],
         "gana": gana,
         "deuda_total": _pesos(sum(d["saldos"])),
+        "disponible_fmt": _pesos(d["disponible"]),
         "presupuesto_fmt": _pesos(presupuesto),
         "cantidad_deudas": len(d["saldos"]),
         "ingresos": _pesos(d["ingresos"]) if d["ingresos"] is not None else None,
