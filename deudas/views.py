@@ -46,8 +46,8 @@ def _cargar_datos(usuario):
             "cuota_fijas": 0,
             "ingresos": None, "gastos": None, "disponible": datos.PRESUPUESTO,
         }
-    ingresos = Ingreso.objects.aggregate(t=Sum("monto"))["t"] or 0
-    gastos = Gasto.objects.aggregate(t=Sum("monto"))["t"] or 0
+    ingresos = Ingreso.objects.filter(usuario=usuario).aggregate(t=Sum("monto"))["t"] or 0
+    gastos = Gasto.objects.filter(usuario=usuario).aggregate(t=Sum("monto"))["t"] or 0
     rotativas = [x for x in deudas if not x.cuota_fija]   # reciben dinero extra
     return {
         "origen": "base",

@@ -120,8 +120,8 @@ class Presupuesto(LoginRequiredMixin,TemplateView):
 
         total_ing = _suma(ingresos)
         total_gas = _suma(gastos)
-        minimo = _suma(Deuda.objects.all(), "pago_minimo")
-        deudas = list(Deuda.objects.all())
+        minimo = _suma(mis_deudas, "pago_minimo")
+        deudas = list(mis_deudas)
         total_cuotas = sum(d.cuota_efectiva for d in deudas)
         disponible_num = total_ing - total_gas
 

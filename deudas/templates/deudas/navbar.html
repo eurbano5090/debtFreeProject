@@ -22,6 +22,11 @@
         <li class="nav-item">
           <span class="navbar-text me-3">Hola, {{ user.username }}</span>
         </li>
+        {% if user.is_staff %}
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/">Administración</a>
+        </li>
+        {% endif %}
         <li class="nav-item">
           <a class="nav-link" href="{% url 'logout' %}">Salir</a>
         </li>
